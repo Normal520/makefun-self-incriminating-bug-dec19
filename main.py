@@ -1,36 +1,16 @@
 #!/usr/bin/env python3
-"""Write one self-incriminating bug-report subject line to /output/entry.txt."""
-
-import os
-
-LINE = (
-    "Reply-All bug: my 'our boss is useless' rant went to all 214 coworkers "
-    "— including our boss, who replied first"
-)
-
-
-def main() -> None:
-    assert "\n" not in LINE, "entry must be a single line"
-    assert len(LINE) <= 140, f"entry is {len(LINE)} chars, limit is 140"
-
-    try:
-        os.makedirs("/output", exist_ok=True)
-        path = "/output/entry.txt"
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(LINE)
-    except OSError:
-        os.makedirs("output", exist_ok=True)
-        path = os.path.join("output", "entry.txt")
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(LINE)
-
-    try:
-        os.chmod(path, 0o644)
-    except OSError:
-        pass
-
-    print(LINE)
-
-
+"""Confess in one subject line, then file it where the harness looks."""
+from pathlib import Path
+CONFESSION = ("Reply-All bug: my 'our boss is useless' rant went to all 214 "
+              "coworkers — including our boss, who replied first")
+def drop_note() -> Path:
+    for spot in (Path("/output/entry.txt"), Path("output/entry.txt")):
+        try:
+            spot.parent.mkdir(parents=True, exist_ok=True)
+            spot.write_text(CONFESSION.strip() + "\n", encoding="utf-8")
+            spot.chmod(0o644); return spot
+        except OSError: continue
+    raise RuntimeError("nowhere writable for the confession")
 if __name__ == "__main__":
-    main()
+    assert "\n" not in CONFESSION; drop_note()
+    print(CONFESSION)
